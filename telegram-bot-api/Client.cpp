@@ -16665,11 +16665,8 @@ void Client::on_cmd(PromisedQueryPtr query, bool force) {
 }
 
 td::Status Client::process_get_me_query(PromisedQueryPtr &query) {
-  if (my_bot_type_ == nullptr) {
-    LOG(ERROR) << "User isn't a bot";
-    return td::Status::Error(500, "Failed to get information about the bot");
-  }
-  answer_query(JsonUser(my_id_, this, true), std::move(query));
+  // the fork allows user accounts, which have no bot type; return basic user info for them
+  answer_query(JsonUser(my_id_, this, my_bot_type_ != nullptr), std::move(query));
   return td::Status::OK();
 }
 
